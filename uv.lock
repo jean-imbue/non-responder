@@ -32,6 +32,7 @@ members = [
     "github-sync",
     "host-backup",
     "mngr-cli-contract",
+    "non-responder",
     "oom-priority",
     "system-interface",
     "tk-command-parsing",
@@ -991,6 +992,7 @@ dependencies = [
     { name = "host-backup" },
     { name = "imbue-common" },
     { name = "litellm" },
+    { name = "non-responder" },
     { name = "playwright" },
     { name = "tk-command-parsing" },
     { name = "tomlkit" },
@@ -1021,6 +1023,7 @@ requires-dist = [
     { name = "host-backup", editable = "libs/host_backup" },
     { name = "imbue-common", editable = "vendor/mngr/libs/imbue_common" },
     { name = "litellm", specifier = ">=1.88.1" },
+    { name = "non-responder", editable = "libs/non_responder" },
     { name = "playwright", specifier = "==1.58.0" },
     { name = "tk-command-parsing", editable = "libs/tk_command_parsing" },
     { name = "tomlkit", specifier = ">=0.12" },
@@ -2440,6 +2443,27 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/24/bf/d1bda4f6168e0b2e9e5958945e01910052158313224ada5ce1fb2e1113b8/nodeenv-1.10.0.tar.gz", hash = "sha256:996c191ad80897d076bdfba80a41994c2b47c68e224c542b48feba42ba00f8bb", size = 55611, upload-time = "2025-12-20T14:08:54.006Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/88/b2/d0896bdcdc8d28a7fc5717c305f1a861c26e18c05047949fb371034d98bd/nodeenv-1.10.0-py2.py3-none-any.whl", hash = "sha256:5bb13e3eed2923615535339b3c620e76779af4cb4c6a90deccc9e36b274d3827", size = 23438, upload-time = "2025-12-20T14:08:52.782Z" },
+]
+
+[[package]]
+name = "non-responder"
+version = "0.1.0"
+source = { editable = "libs/non_responder" }
+dependencies = [
+    { name = "flask" },
+    { name = "flask-sock" },
+    { name = "imbue-common" },
+    { name = "pydantic" },
+    { name = "werkzeug" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "flask", specifier = ">=3.0" },
+    { name = "flask-sock", specifier = ">=0.7" },
+    { name = "imbue-common", editable = "vendor/mngr/libs/imbue_common" },
+    { name = "pydantic", specifier = ">=2.0" },
+    { name = "werkzeug", specifier = ">=3.0" },
 ]
 
 [[package]]

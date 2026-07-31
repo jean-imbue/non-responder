@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-Responder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E4E7E9; --surface: #FBFBFA; --surface-2: #F1F2F1;
+    --ink: #1C2226; --muted: #6D767C; --faint: #99A1A6;
+    --line: #D3D7DA; --line-strong: #C2C7CB;
+    --accent: #2F6076; --accent-soft: #DDE7EB;
+    --warm: #8A7B63; --warm-soft: #EAE4D8;
+    --radius: 4px;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --disp: "Space Grotesk", system-ui, sans-serif;
+    --body: "Inter", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181A; --surface: #1D2225; --surface-2: #23292C;
+      --ink: #E6E9EA; --muted: #96A0A5; --faint: #6A747A;
+      --line: #2C3336; --line-strong: #3A4246;
+      --accent: #7FB6CC; --accent-soft: #22333B;
+      --warm: #C3B393; --warm-soft: #322D22;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 28px 80px; }
+
+  .masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line-strong); padding-bottom: 20px; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--faint); margin: 0 0 8px; }
+  h1 { font-family: var(--disp); font-weight: 700; font-size: 38px; letter-spacing: -.02em; margin: 0; line-height: 1; }
+  .masthead p { margin: 10px 0 0; color: var(--muted); max-width: 42ch; font-size: 14px; }
+  .tally { text-align: right; flex-shrink: 0; }
+  .tally .n { font-family: var(--disp); font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -.03em; }
+  .tally .lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+  .standing { margin: 36px 0 44px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: stretch; }
+  .stamp-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .card-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); margin-bottom: 18px; }
+  .stamp { border: 2px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 18px 22px; font-family: var(--mono); font-weight: 700; font-size: 22px; transform: rotate(-1.4deg); display: inline-block; background: var(--accent-soft); position: relative; max-width: 100%; word-break: break-word; }
+  .stamp::after { content: "DISPATCHED"; position: absolute; right: -8px; bottom: -10px; font-size: 8.5px; letter-spacing: .18em; font-weight: 700; background: var(--accent); color: var(--surface); padding: 3px 6px; border-radius: 3px; transform: rotate(1.4deg); }
+  .stamp-input { border: 2px dashed var(--accent); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 16px 20px; font-family: var(--mono); font-weight: 700; font-size: 20px; width: 100%; transform: rotate(-1.4deg); }
+  .stamp-help { margin: 22px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .stamp-help b { color: var(--ink); font-weight: 600; }
+  .edit-link { font-family: var(--mono); font-size: 11px; color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; cursor: pointer; }
+  .edit-link:hover { border-bottom-color: var(--accent); }
+
+  .channels { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
+  .chan { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-bottom: 1px dashed var(--line); }
+  .chan:last-of-type { border-bottom: none; }
+  .chan .name { display: flex; align-items: center; gap: 11px; font-weight: 500; }
+  .chan .glyph { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 12px; background: var(--surface-2); color: var(--muted); }
+  .chan .sub { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-top: 2px; }
+  .toggle { width: 44px; height: 25px; border-radius: 20px; background: var(--line-strong); position: relative; cursor: pointer; transition: background .15s; flex-shrink: 0; border: none; padding: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 22px; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .panel-head h2 { font-family: var(--disp); font-weight: 500; font-size: 17px; letter-spacing: -.01em; margin: 0; }
+  .panel-head .count { font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .08em; }
+
+  .add-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .add-row input { flex: 1; font-family: var(--body); font-size: 14px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+  .add-row input::placeholder { color: var(--faint); }
+  .add-row button { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 0 16px; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: var(--radius); cursor: pointer; }
+  .add-row button:disabled { opacity: .5; cursor: default; }
+  .add-error { color: #b0503f; font-size: 12.5px; margin: -6px 2px 12px; min-height: 1px; }
+  @media (prefers-color-scheme: dark) { .add-error { color: #e08b7a; } }
+
+  .person { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .person .pn { font-weight: 600; font-size: 14.5px; }
+  .person .chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .chip { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 3px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  .chip.slack { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
+  .chip.mail { color: var(--warm); border-color: var(--warm-soft); background: var(--warm-soft); }
+  .remove { border: none; background: none; color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; cursor: pointer; padding: 6px; flex-shrink: 0; }
+  .remove:hover { color: var(--ink); }
+  .empty { border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 24px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+  .ledger { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .entry { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: start; }
+  .entry:last-child { border-bottom: none; }
+  .entry .mark { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 11px; margin-top: 1px; }
+  .mark.slack { background: var(--accent-soft); color: var(--accent); }
+  .mark.email { background: var(--warm-soft); color: var(--warm); }
+  .entry .top { font-size: 13.5px; }
+  .entry .quote { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 5px; padding-left: 10px; border-left: 2px solid var(--line-strong); }
+  .entry .reply { font-family: var(--mono); font-size: 11.5px; color: var(--accent); margin-top: 6px; }
+  .entry .meta { text-align: right; flex-shrink: 0; }
+  .entry .meta .t { font-family: var(--mono); font-size: 10.5px; color: var(--faint); white-space: nowrap; }
+  .entry .meta a { display: block; margin-top: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .entry .meta a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .foot { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .04em; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 860px) {
+    .standing { grid-template-columns: 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+    .tally .n { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Standing reply desk</p>
+      <h1>Non-Responder</h1>
+      <p>People on your list get one flat reply and their message is filed away. You never have to think about them.</p>
+    </div>
+    <div class="tally">
+      <div class="n" id="tally-n">0</div>
+      <div class="lbl">deflected this week</div>
+    </div>
+  </header>
+
+  <section class="standing">
+    <div class="stamp-card">
+      <div class="card-label">The reply everyone gets</div>
+      <div id="stamp-slot"><div class="stamp" id="stamp"></div></div>
+      <p class="stamp-help">Sent automatically, once per conversation. After it goes out, their message is <b>archived</b> so it never hits your inbox. <a class="edit-link" id="edit-wording">Edit wording</a></p>
+    </div>
+    <div class="channels">
+      <div class="card-label">Where it's watching</div>
+      <div class="chan">
+        <div class="name"><span class="glyph">S</span><div>Slack direct messages<div class="sub" id="slack-sub">Slack</div></div></div>
+        <button class="toggle" id="toggle-slack" aria-label="Toggle Slack"></button>
+      </div>
+      <div class="chan">
+        <div class="name"><span class="glyph">@</span><div>Email<div class="sub" id="email-sub">Gmail</div></div></div>
+        <button class="toggle" id="toggle-email" aria-label="Toggle Email"></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <div class="panel-head"><h2>The list</h2><span class="count" id="people-count">0 people</span></div>
+      <div class="add-row">
+        <input type="text" id="add-input" placeholder="Add someone by name, @handle, or email">
+        <button id="add-btn">Add</button>
+      </div>
+      <div class="add-error" id="add-error"></div>
+      <div id="people"></div>
+    </section>
+
+    <section>
+      <div class="panel-head"><h2>Recent non-responses</h2><span class="count">most recent first</span></div>
+      <div id="ledger-slot"></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span>Watching Slack DMs + email &middot; checks every minute</span>
+    <span>Only people on your list are ever touched</span>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => (s == null ? "" : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
+
+function fmtTime(ts) {
+  const d = new Date(ts * 1000);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  const hm = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  if (sameDay) return "Today " + hm;
+  if (d.toDateString() === yest.toDateString()) return "Yesterday " + hm;
+  return d.toLocaleDateString([], {month: 'short', day: 'numeric'}) + " " + hm;
+}
+
+let state = null;
+
+function renderStamp() {
+  $("stamp-slot").innerHTML = '<div class="stamp" id="stamp"></div>';
+  $("stamp").textContent = state.config.reply_text;
+}
+
+function renderChannels() {
+  $("toggle-slack").classList.toggle("on", state.config.slack_enabled);
+  $("toggle-email").classList.toggle("on", state.config.email_enabled);
+}
+
+function renderPeople() {
+  const people = state.people;
+  $("people-count").textContent = people.length + (people.length === 1 ? " person" : " people");
+  if (people.length === 0) {
+    $("people").innerHTML = '<div class="empty">No one here yet. Add the first name, @handle, or email above.</div>';
+    return;
+  }
+  $("people").innerHTML = people.map(p => {
+    const chips = [];
+    if (p.slack_handle) chips.push(`<span class="chip slack">${esc(p.slack_handle)}</span>`);
+    else if (p.slack_user_id) chips.push(`<span class="chip slack">Slack</span>`);
+    if (p.email) chips.push(`<span class="chip mail">${esc(p.email)}</span>`);
+    return `<div class="person"><div><div class="pn">${esc(p.name)}</div><div class="chips">${chips.join("")}</div></div>`
+      + `<button class="remove" data-id="${esc(p.id)}">remove</button></div>`;
+  }).join("");
+  document.querySelectorAll(".remove").forEach(b => b.onclick = () => removePerson(b.dataset.id));
+}
+
+function renderLedger() {
+  const log = state.log;
+  if (log.length === 0) {
+    $("ledger-slot").innerHTML = '<div class="empty">Nothing sent yet. When someone on your list messages you, their non-response shows up here.</div>';
+    return;
+  }
+  $("ledger-slot").innerHTML = '<div class="ledger">' + log.map(e => {
+    const links = [];
+    if (e.source_url) links.push(`<a href="${esc(e.source_url)}" target="_blank" rel="noopener">view original</a>`);
+    links.push(`<a href="api/raw/${esc(e.id)}" target="_blank" rel="noopener">raw</a>`);
+    const where = e.channel === "slack" ? "on Slack" : "by email";
+    return `<div class="entry"><span class="mark ${esc(e.channel)}">${e.channel === "slack" ? "S" : "@"}</span>`
+      + `<div><div class="top"><b>${esc(e.person_name)}</b> ${where}</div>`
+      + `<div class="quote">${esc(e.excerpt)}</div>`
+      + `<div class="reply">&#8618; ${esc(e.reply_text)}</div></div>`
+      + `<div class="meta"><div class="t">${fmtTime(e.timestamp)}</div>${links.join("")}</div></div>`;
+  }).join("") + '</div>';
+}
+
+function renderAll() { renderStamp(); renderChannels(); renderPeople(); renderLedger(); $("tally-n").textContent = state.deflected_this_week; }
+
+async function load() { state = await api("api/state"); renderAll(); }
+
+async function saveConfig(patch) {
+  state.config = await api("api/config", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(patch)});
+  renderStamp(); renderChannels();
+}
+
+$("toggle-slack").onclick = () => saveConfig({slack_enabled: !state.config.slack_enabled});
+$("toggle-email").onclick = () => saveConfig({email_enabled: !state.config.email_enabled});
+
+$("edit-wording").onclick = () => {
+  const slot = $("stamp-slot");
+  slot.innerHTML = `<input class="stamp-input" id="stamp-edit" value="${esc(state.config.reply_text)}">`;
+  const input = $("stamp-edit");
+  input.focus();
+  const commit = async () => {
+    const val = input.value.trim();
+    if (val && val !== state.config.reply_text) await saveConfig({reply_text: val});
+    else renderStamp();
+  };
+  input.onblur = commit;
+  input.onkeydown = (ev) => { if (ev.key === "Enter") input.blur(); if (ev.key === "Escape") renderStamp(); };
+};
+
+async function addPerson() {
+  const input = $("add-input");
+  const query = input.value.trim();
+  $("add-error").textContent = "";
+  if (!query) return;
+  $("add-btn").disabled = true;
+  try {
+    await api("api/people", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({query})});
+    input.value = "";
+    await load();
+  } catch (err) {
+    $("add-error").textContent = err.message;
+  } finally {
+    $("add-btn").disabled = false;
+  }
+}
+$("add-btn").onclick = addPerson;
+$("add-input").onkeydown = (ev) => { if (ev.key === "Enter") addPerson(); };
+
+async function removePerson(id) {
+  await api("api/people/" + id, {method: "DELETE"});
+  await load();
+}
+
+load();
+setInterval(load, 20000);
+</script>
+</body>
+</html>
